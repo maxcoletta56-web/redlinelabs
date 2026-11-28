@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ProductImage } from "@/components/ProductImage";
 import { useCart } from "@/lib/cart";
-import { displayName, formatPrice, optionLabel, type Product } from "@/lib/products";
+import { displayName, formatPrice, optionLabel, productPhotoKind, type Product } from "@/lib/products";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="relative mb-5 aspect-square overflow-hidden bg-[#0b0b0b]">
           <ProductImage
             src={product.image}
-            alt={`${product.name}${selected?.option ? ` ${optionLabel(product, selected.option)}` : ""} research vial`}
+            alt={`${product.name}${selected?.option ? ` ${optionLabel(product, selected.option)}` : ""} ${productPhotoKind(product.name)}`}
             fill
             sizes="(max-width: 768px) 50vw, 33vw"
             className="object-contain p-6 transition duration-300 group-hover:scale-[1.03]"

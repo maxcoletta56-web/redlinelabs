@@ -8,7 +8,7 @@ import { MAX_QTY, itemKey, useCart } from "@/lib/cart";
 import { useCheckoutAvailability } from "@/components/PaymentMethodChoice";
 import { checkoutTotals } from "@/lib/promo-pricing";
 import { usePromo } from "@/lib/promo-state";
-import { formatPrice, optionLabel } from "@/lib/products";
+import { formatPrice, optionLabel, productPhotoKind } from "@/lib/products";
 import { centsToDollars } from "@/lib/store-credit";
 
 export default function CartPage() {
@@ -39,7 +39,7 @@ export default function CartPage() {
               >
                 <ProductImage
                   src={item.image}
-                  alt={`${item.name} research vial`}
+                  alt={`${item.name} ${productPhotoKind(item.name)}`}
                   width={88}
                   height={88}
                   className="h-[88px] w-[88px] object-contain"

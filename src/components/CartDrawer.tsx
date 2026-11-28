@@ -12,7 +12,7 @@ import { PromoCodeForm } from "@/components/PromoCodeForm";
 import { MAX_QTY, itemKey, useCart } from "@/lib/cart";
 import { checkoutTotals } from "@/lib/promo-pricing";
 import { usePromo } from "@/lib/promo-state";
-import { formatPrice, optionLabel } from "@/lib/products";
+import { formatPrice, optionLabel, productPhotoKind } from "@/lib/products";
 import { centsToDollars } from "@/lib/store-credit";
 
 export function CartDrawer() {
@@ -88,7 +88,7 @@ export function CartDrawer() {
                 <li key={itemKey(item)} className="flex gap-3 border-b border-[rgba(212,175,55,0.16)] pb-5">
                   <ProductImage
                     src={item.image}
-                    alt={`${item.name} research vial`}
+                    alt={`${item.name} ${productPhotoKind(item.name)}`}
                     width={72}
                     height={72}
                     className="h-[72px] w-[72px] border border-[rgba(212,175,55,0.16)] object-contain"
