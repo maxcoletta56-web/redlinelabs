@@ -62,13 +62,14 @@ export function readPaymentVerifyToken(
 export function paymentVerifyView(input: {
   tokenReference: string | null;
   pageReference: string | null;
-  status: "awaiting_payment" | "paid" | "cancelled" | null;
+  status: "awaiting_payment" | "pending" | "paid" | "failed" | "cancelled" | null;
   error?: string | null;
 }): PaymentVerifyView {
   if (!input.tokenReference || input.tokenReference !== input.pageReference) return "invalid";
   if (input.status === "paid") return "paid";
   if (input.status === "cancelled") return "cancelled";
   if (input.error === "failed") return "failed";
+  // Card orders stay pending or failed until Whop settles them. Only a bank transfer can be confirmed here.
   if (input.status !== "awaiting_payment") return "invalid";
   return "form";
 }

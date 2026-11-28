@@ -87,4 +87,20 @@ test("the verify page only offers the button for an unpaid matching order", () =
     }),
     "failed",
   );
+  assert.equal(
+    paymentVerifyView({
+      tokenReference: "RL-7F3K2Q",
+      pageReference: "RL-7F3K2Q",
+      status: "pending",
+    }),
+    "invalid",
+  );
+  assert.equal(
+    paymentVerifyView({
+      tokenReference: "RL-7F3K2Q",
+      pageReference: "RL-7F3K2Q",
+      status: "failed",
+    }),
+    "invalid",
+  );
 });
