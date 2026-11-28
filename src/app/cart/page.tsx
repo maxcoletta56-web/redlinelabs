@@ -5,11 +5,35 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductImage } from "@/components/ProductImage";
 import { PromoCodeForm } from "@/components/PromoCodeForm";
 import { MAX_QTY, itemKey, useCart } from "@/lib/cart";
-import { useCheckoutAvailability } from "@/components/PaymentMethodChoice";
+import {
+  useCheckoutAvailability,
+  type CheckoutAvailability,
+} from "@/components/PaymentMethodChoice";
 import { checkoutTotals } from "@/lib/promo-pricing";
 import { usePromo } from "@/lib/promo-state";
 import { formatPrice, optionLabel, productPhotoKind } from "@/lib/products";
 import { centsToDollars } from "@/lib/store-credit";
+
+function cartPaymentCopy(availability: CheckoutAvailability) {
+  const methods = new Set(availability.methods);
+  const bank = methods.has("bank_transfer");
+  const card = methods.has("whop");
+  const paypal = methods.has("paypal");
+  if (bank && card && paypal) {
+    return "Checkout can be paid by PayID / bank transfer, by card, or with PayPal.";
+  }
+  if (bank && card) {
+    return "Checkout can be paid by PayID / bank transfer or by card. Orders of $200 or more receive 10% off when you pay by card.";
+  }
+  if (bank && paypal) {
+    return "Checkout can be paid by PayID / bank transfer, or with PayPal or card.";
+  }
+  if (card) return "Checkout is charged by card on this page. Orders of $200 or more receive 10% off.";
+  if (paypal || availability.defaultMethod === "paypal") {
+    return "Checkout is charged through PayPal card checkout.";
+  }
+  return "Checkout is paid by Australian bank transfer or PayID.";
+}
 
 export default function CartPage() {
   const { items, updateQty, removeItem } = useCart();
@@ -107,11 +131,7 @@ export default function CartPage() {
               </div>
             )}
             <p className="mb-4 text-xs leading-6 text-[#8f8c84]">
-              {availability.showChoice
-                ? "Checkout can be paid by PayID / bank transfer, or with PayPal or card."
-                : availability.defaultMethod === "paypal"
-                  ? "Checkout is charged through PayPal card checkout."
-                  : "Checkout is paid by Australian bank transfer or PayID."}{" "}
+              {cartPaymentCopy(availability)}{" "}
               Apply a coupon for 20% off the
               total order amount. Dispatch notes are on the{" "}
               <Link href="/shipping-policy" className="text-[#d4af37]">
