@@ -15,13 +15,13 @@ const LIVE_API = "https://api.whop.com/api/v1";
 
 /**
  * Payment mode uses the variant's 3DS policy, so this is set on the inline
- * plan. A challenge runs when the processor requires one. Payments of $1,000
- * or more challenge unless a stricter level is selected.
+ * variant. A challenge runs when the processor requires one. Payments of
+ * $1,000 or more challenge unless a stricter level is selected.
  */
 const THREE_DS_LEVEL = "mandate_if_required";
 
-/** Dated API pin. Raw REST calls must send this. Matches `@whop/sdk` 2.6.0. */
-const API_VERSION_DATE = "2026-10-24";
+/** Dated API pin. Raw REST calls must send this. Matches `@whop/sdk` 2.8.1. */
+const API_VERSION_DATE = "2026-11-25";
 
 export type WhopEnvironmentName = "sandbox" | "production";
 
@@ -69,8 +69,8 @@ export type CreateWhopConfigurationInput = {
 };
 
 /**
- * Inline one-time price in AUD. `three_ds_level` lives on the plan because
- * payment-mode checkout uses the variant policy. `metadata.orderId` is copied
+ * Inline one-time price in AUD. Payment mode reads `three_ds_level` from the
+ * variant, not from the checkout configuration. `metadata.orderId` is copied
  * onto the payment. The browser never supplies the amount.
  */
 export async function createWhopCheckoutConfiguration(
@@ -87,10 +87,10 @@ export async function createWhopCheckoutConfiguration(
     mode: "payment",
     metadata: { orderId: input.orderId },
     redirect_url: input.returnUrl,
-    plan: {
+    variant: {
       currency: "aud",
       initial_price: centsToAud(input.totalCents),
-      plan_type: "one_time",
+      billing_type: "one_time",
       release_method: "buy_now",
       visibility: "hidden",
       force_create_new_plan: true,
@@ -114,6 +114,7 @@ export async function createWhopCheckoutConfiguration(
   });
   const payload = (await response.json().catch(() => null)) as {
     id?: unknown;
+    variant?: { id?: unknown };
     plan?: { id?: unknown };
   } | null;
   if (!response.ok) {
@@ -123,7 +124,8 @@ export async function createWhopCheckoutConfiguration(
   if (!/^ch_[A-Za-z0-9_-]{4,80}$/.test(id)) {
     throw new Error("Whop did not return a checkout session");
   }
-  const planId = typeof payload?.plan?.id === "string" ? payload.plan.id.trim() : "";
+  const rawPlanId = payload?.variant?.id ?? payload?.plan?.id;
+  const planId = typeof rawPlanId === "string" ? rawPlanId.trim() : "";
   return {
     id,
     planId: /^plan_[A-Za-z0-9_-]{4,80}$/.test(planId) ? planId : null,
