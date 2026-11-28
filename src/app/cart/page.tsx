@@ -42,7 +42,7 @@ export default function CartPage() {
                   alt={`${item.name} research vial`}
                   width={88}
                   height={88}
-                  className="h-[88px] w-[88px] object-contain"
+                  className="h-[88px] w-[88px] bg-[#f6f1e8] object-contain"
                 />
                 <div className="flex-1">
                   <Link href={`/product/${item.slug}`} className="text-[16px] font-medium text-white hover:text-[#d4af37]">
