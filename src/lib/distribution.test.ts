@@ -68,7 +68,7 @@ test("each listed item is 10% off its own box price, and unlisted sizes stay ope
   }
   assert.equal(bySku.get("Dsip15")?.boxCents, 45000);
   assert.equal(bySku.get("Dsip10")?.boxCents, 0);
-  assert.equal(bySku.get("ghkcu")?.optionLabel, "Vial");
+  assert.equal(bySku.get("ghkcu")?.optionLabel, "10 MG");
   assert.equal(bySku.get("Motc10")?.boxCents, 34650);
   assert.equal(bySku.get("Bac09")?.boxCents, 4500);
 });

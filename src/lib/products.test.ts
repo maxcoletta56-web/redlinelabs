@@ -113,7 +113,38 @@ test("Selank, Semax, DSIP, and Melanotan 2 offer a nasal spray option", () => {
     );
   }
   const melanotan = products.find((entry) => entry.slug === "melanotan-2");
-  assert.ok(melanotan?.variants.some((variant) => variant.option === "Vial"));
+  assert.equal(melanotan?.variantLabel, "MG");
+  assert.ok(melanotan?.variants.some((variant) => variant.option === "10"));
+});
+
+test("listings that had no dose are 10 MG", () => {
+  const slugs = [
+    "ghk-cu",
+    "slu-pp-332",
+    "tb-1",
+    "bpc-tb-blend",
+    "kisspeptin",
+    "tb4",
+    "ghk-1200",
+    "cjc-1295",
+    "ss-31",
+    "kpv",
+    "pt-141",
+    "melanotan-2",
+  ];
+  for (const slug of slugs) {
+    const product = products.find((entry) => entry.slug === slug);
+    assert.ok(product, slug);
+    assert.equal(product.variantLabel, "MG", slug);
+    const ten = product.variants.find((variant) => variant.option === "10");
+    assert.ok(ten, `${slug} is missing 10 MG`);
+    assert.equal(ten.price, product.minPrice, slug);
+    assert.equal(optionLabel(product, "10"), "10 MG");
+  }
+  const water = products.find((entry) => entry.slug === "bacterial-water");
+  assert.equal(water?.variantLabel, "ML");
+  const hcg = products.find((entry) => entry.slug === "hcg");
+  assert.equal(hcg?.variantLabel, "IU");
 });
 
 test("related listings never include the current product or duplicates", () => {
