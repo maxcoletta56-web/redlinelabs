@@ -7,11 +7,11 @@ const csp = [
   "form-action 'self' mailto: https://www.paypal.com https://www.sandbox.paypal.com https://whop.com https://*.whop.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' https://assistloop.ai https://va.vercel-scripts.com https://cdn.whop.com https://pay.google.com https://applepay.cdn-apple.com https://js.braintreegateway.com https://www.paypal.com https://www.sandbox.paypal.com https://c.paypal.com",
+  "script-src 'self' 'unsafe-inline' https://assistloop.ai https://va.vercel-scripts.com https://cdn.whop.com https://t.whop.tw https://pay.google.com https://applepay.cdn-apple.com https://js.braintreegateway.com https://assets.braintreegateway.com https://www.paypal.com https://www.sandbox.paypal.com https://c.paypal.com https://cdn.plaid.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i0.wp.com https://cdn.whop.com https://www.paypalobjects.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://assistloop.ai https://vitals.vercel-insights.com https://va.vercel-scripts.com https://api.whop.com https://sandbox-api.whop.com https://cdn.whop.com https://pay.google.com https://google.com https://account.google.com https://www.google.com https://api.basistheory.com https://payments.braintree-api.com https://payments.sandbox.braintree-api.com https://api.braintreegateway.com https://api.sandbox.braintreegateway.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.paypal.com https://www.sandbox.paypal.com",
+  "connect-src 'self' https://assistloop.ai https://vitals.vercel-insights.com https://va.vercel-scripts.com https://api.whop.com https://sandbox-api.whop.com https://cdn.whop.com https://t.whop.tw https://pay.google.com https://google.com https://account.google.com https://www.google.com https://api.basistheory.com https://payments.braintree-api.com https://payments.sandbox.braintree-api.com https://api.braintreegateway.com https://api.sandbox.braintreegateway.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.paypal.com https://www.sandbox.paypal.com https://production.plaid.com https://sandbox.plaid.com",
   "frame-src https://cdn.whop.com https://whop.com https://*.whop.com https://checkout.paypal.com https://assets.braintreegateway.com https://www.paypal.com https://www.sandbox.paypal.com https://cdn.plaid.com",
 ].join("; ");
 
