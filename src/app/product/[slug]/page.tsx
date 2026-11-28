@@ -11,7 +11,7 @@ import { ProductImage } from "@/components/ProductImage";
 import { ResearchDisclaimer } from "@/components/ResearchDisclaimer";
 import { StockAlertButton } from "@/components/StockAlertButton";
 import { productFaqJsonLd, productFaqs } from "@/lib/faqs";
-import { getProduct, optionLabel, products, relatedProducts, type Product } from "@/lib/products";
+import { getProduct, optionLabel, productPhotoKind, products, relatedProducts, type Product } from "@/lib/products";
 import { absoluteUrl, pageMetadata, productMetaDescription } from "@/lib/seo";
 import { canonicalProductSlug } from "@/lib/slugs";
 
@@ -26,7 +26,7 @@ export function generateStaticParams() {
 
 function productImageAlt(name: string, option?: string) {
   const size = option ? ` ${option}` : "";
-  return `${name}${size} research vial`;
+  return `${name}${size} ${productPhotoKind(name)}`;
 }
 
 function productJsonLd(product: Product) {

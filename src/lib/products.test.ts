@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { productPhotoKind } from "./products.ts";
 import { optionLabel, variantGroupLabel } from "./variant-label.ts";
 
 type CatalogProduct = {
@@ -16,6 +17,11 @@ type CatalogProduct = {
 const products = JSON.parse(
   readFileSync(new URL("../data/products.json", import.meta.url), "utf8"),
 ) as CatalogProduct[];
+
+test("GHK-1200 is a serum bottle and the other listings stay vials", () => {
+  assert.equal(productPhotoKind("GHK-1200"), "serum bottle");
+  assert.equal(productPhotoKind("GHK-CU"), "research vial");
+});
 
 test("catalogue names are uppercase so they match the vial labels", () => {
   for (const product of products) {

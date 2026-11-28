@@ -44,6 +44,10 @@ export function productsBySlugs(slugs: string[]) {
     .filter((p): p is Product => Boolean(p));
 }
 
+export function productPhotoKind(name: string) {
+  return name === "GHK-1200" ? "serum bottle" : "research vial";
+}
+
 export function displayName(product: Product, selectedOption?: string) {
   const option = selectedOption ?? product.variants[0]?.option;
   if (!option) return product.name;

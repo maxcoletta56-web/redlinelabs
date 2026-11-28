@@ -19,6 +19,7 @@ import {
   featuredProducts,
   formatPrice,
   getProduct,
+  productPhotoKind,
   products,
   productsBySlugs,
 } from "@/lib/products";
@@ -124,7 +125,7 @@ export default function Home() {
               >
                 <ProductImage
                   src={product.image}
-                  alt={`${product.name} research vial`}
+                  alt={`${product.name} ${productPhotoKind(product.name)}`}
                   width={440}
                   height={440}
                   className="h-auto w-full object-contain drop-shadow-2xl"
