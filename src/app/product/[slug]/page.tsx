@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
       />
       <ResearchDisclaimer className="mb-10" />
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-        <div className="surface relative aspect-square overflow-hidden">
+        <div className="relative aspect-square overflow-hidden border border-[rgba(212,175,55,0.16)] bg-[#f6f1e8]">
           <ProductImage
             src={product.image}
             alt={imageAlt}

@@ -91,7 +91,7 @@ export function CartDrawer() {
                     alt={`${item.name} research vial`}
                     width={72}
                     height={72}
-                    className="h-[72px] w-[72px] border border-[rgba(212,175,55,0.16)] object-contain"
+                    className="h-[72px] w-[72px] border border-[rgba(212,175,55,0.16)] bg-[#f6f1e8] object-contain"
                   />
                   <div className="flex-1">
                     <Link
