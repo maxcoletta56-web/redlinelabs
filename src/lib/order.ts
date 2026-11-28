@@ -1,5 +1,5 @@
 import { MEMBERSHIP_PRICE_CENTS, MEMBERSHIP_SLUG } from "@/lib/membership";
-import { getProduct, optionLabel, type Product, type Variant } from "@/lib/products";
+import { getProduct, matchVariant, optionLabel } from "@/lib/products";
 
 export type CartLineInput = {
   slug: string;
@@ -16,14 +16,6 @@ export type ResolvedLine = {
   qty: number;
   unitAmountCents: number;
 };
-
-function selectedVariant(product: Product, option: string | null): Variant | null {
-  if (product.variants.length === 0) return null;
-  if (option) {
-    return product.variants.find((variant) => variant.option === option) ?? null;
-  }
-  return product.variants[0] ?? null;
-}
 
 export function resolveCartLines(input: CartLineInput[]): ResolvedLine[] {
   if (!Array.isArray(input) || input.length === 0) {
@@ -59,7 +51,7 @@ export function resolveCartLines(input: CartLineInput[]): ResolvedLine[] {
     }
 
     const option = line.option ?? null;
-    const variant = selectedVariant(product, option);
+    const variant = matchVariant(product, option);
     if (product.variants.length > 0 && !variant) {
       throw new Error(`Choose a valid option for ${product.name}`);
     }

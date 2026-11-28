@@ -74,6 +74,22 @@ export function getProduct(slug: string) {
   return products.find((p) => p.slug === canonical);
 }
 
+/** Options saved before a listing was given a milligram dose. */
+const LEGACY_OPTIONS: Record<string, Record<string, string>> = {
+  "melanotan-2": { Vial: "10" },
+};
+
+export function matchVariant(product: Product, option: string | null | undefined) {
+  if (product.variants.length === 0) return null;
+  const stored = option?.trim() || null;
+  if (!stored) return product.variants[0] ?? null;
+  const current = product.variants.find((variant) => variant.option === stored);
+  if (current) return current;
+  const alias = LEGACY_OPTIONS[product.slug]?.[stored];
+  if (!alias) return null;
+  return product.variants.find((variant) => variant.option === alias) ?? null;
+}
+
 export function matchesProductQuery(product: Product, query: string) {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;

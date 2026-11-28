@@ -90,10 +90,10 @@
     ],
     "image": "/products/melanotan-2.jpg",
     "description": "Melanotan II is a synthetic cyclic analogue of \u03b1-melanocyte-stimulating hormone. In research literature it is described as an agonist at melanocortin receptors (including MC1R and MC4R) and is used to study pigmentation and melanocortin signalling in experimental systems. Supplied for laboratory research only.",
-    "variantLabel": null,
+    "variantLabel": "MG",
     "variants": [
       {
-        "option": "Vial",
+        "option": "10",
         "price": 70,
         "sku": "MT2"
       },
@@ -186,8 +186,14 @@
     ],
     "image": "/products/ghk-cu.jpg",
     "description": "GHK-Cu (glycyl-L-histidyl-L-lysine copper complex) is a copper-binding tripeptide first identified in human plasma and used in laboratory research. Experimental literature examines its interactions with copper-dependent and gene-expression pathways in cell and tissue models. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 90,
+        "sku": "ghkcu"
+      }
+    ],
     "minPrice": 90,
     "maxPrice": 90,
     "featured": true
@@ -230,8 +236,14 @@
     ],
     "image": "/products/slu-pp-332.jpg",
     "description": "SLU-PP-332 is a small-molecule research compound described in published literature as an agonist of estrogen-related receptors (ERR\u03b1/\u03b2/\u03b3). Experimental work has examined mitochondrial and oxidative-metabolism pathways in laboratory models. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 165,
+        "sku": "Slupp37"
+      }
+    ],
     "minPrice": 165,
     "maxPrice": 165,
     "featured": false
@@ -274,8 +286,14 @@
     ],
     "image": "/products/tb-1.jpg",
     "description": "TB-1 is listed as a research peptide. Supplier naming for this designation is not standardised; the specific sequence and identity should be confirmed against the batch documentation before experimental use. No composition, purity, or activity claim is published on this page. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 165,
+        "sku": "Tb111"
+      }
+    ],
     "minPrice": 165,
     "maxPrice": 165,
     "featured": false
@@ -291,8 +309,14 @@
     ],
     "image": "/products/bpc-tb-blend.jpg",
     "description": "This item is a research blend of BPC-157 (a synthetic pentadecapeptide) and TB-500 (a synthetic fragment related to thymosin beta-4). Each peptide is studied in laboratory literature on cytoskeletal and tissue-response pathways in experimental models. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 125,
+        "sku": "Blendtbbpc"
+      }
+    ],
     "minPrice": 125,
     "maxPrice": 125,
     "featured": false
@@ -308,8 +332,14 @@
     ],
     "image": "/products/kisspeptin.jpg",
     "description": "Kisspeptin (typically kisspeptin-10 or related fragments, depending on the batch) is a peptide ligand of the GPR54/KISS1R receptor. Laboratory research uses it to study GnRH-related and hypothalamic\u2013pituitary signalling in experimental systems. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 110,
+        "sku": "Kisspep"
+      }
+    ],
     "minPrice": 110,
     "maxPrice": 110,
     "featured": false
@@ -346,8 +376,14 @@
     ],
     "image": "/products/tb4.jpg",
     "description": "Thymosin beta-4 (TB4) is a naturally occurring 43-amino-acid peptide. Laboratory literature describes its role in actin sequestration (G-actin binding) and related cytoskeletal pathways in experimental models. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 125,
+        "sku": "TB4"
+      }
+    ],
     "minPrice": 125,
     "maxPrice": 125,
     "featured": false
@@ -362,8 +398,14 @@
     ],
     "image": "/products/ghk-1200.jpg",
     "description": "This listing is a topical research formulation containing GHK (copper tripeptide chelate), sodium hyaluronate, panthenol, and astaxanthin as labelled by the supplier. It is presented for laboratory and formulation research. It is not a cosmetic medicine and is not offered as a treatment or skin-care outcome product.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 110,
+        "sku": "GHK1200"
+      }
+    ],
     "minPrice": 110,
     "maxPrice": 110,
     "featured": false
@@ -379,8 +421,14 @@
     ],
     "image": "/products/cjc-1295.jpg",
     "description": "CJC-1295 is a synthetic analogue of growth hormone-releasing hormone (GHRH). Research literature distinguishes DAC and non-DAC forms; confirm the form against the vial label and any available batch documentation. Used in laboratory studies of GHRH-receptor signalling. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 115,
+        "sku": "CJC1295"
+      }
+    ],
     "minPrice": 115,
     "maxPrice": 115,
     "featured": false
@@ -417,8 +465,14 @@
     ],
     "image": "/products/ss-31.jpg",
     "description": "SS-31 (elamipretide) is a mitochondria-targeted tetrapeptide used in laboratory research. Published experimental work examines its association with cardiolipin and mitochondrial membranes in non-clinical models. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 95,
+        "sku": "Ss31s"
+      }
+    ],
     "minPrice": 95,
     "maxPrice": 95,
     "featured": false
@@ -433,8 +487,14 @@
     ],
     "image": "/products/kpv.jpg",
     "description": "KPV is a tripeptide (Lys-Pro-Val) C-terminal fragment of \u03b1-MSH. Laboratory research has examined melanocortin-related and inflammatory-signalling pathways in cell and animal models. Supplied for laboratory research only.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 85,
+        "sku": "Kpvvpm"
+      }
+    ],
     "minPrice": 85,
     "maxPrice": 85,
     "featured": false
@@ -493,8 +553,14 @@
     ],
     "image": "/products/pt-141.jpg",
     "description": "PT-141 (bremelanotide) is a synthetic cyclic peptide and melanocortin-receptor agonist, with published research focused on MC3R/MC4R pharmacology. It is supplied as a research chemical for laboratory study of melanocortin signalling. It is not supplied as a medicine.",
-    "variantLabel": null,
-    "variants": [],
+    "variantLabel": "MG",
+    "variants": [
+      {
+        "option": "10",
+        "price": 95,
+        "sku": "Pt141"
+      }
+    ],
     "minPrice": 95,
     "maxPrice": 95,
     "featured": false

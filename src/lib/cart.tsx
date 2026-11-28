@@ -7,7 +7,7 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
-import { getProduct } from "./products";
+import { getProduct, matchVariant } from "./products";
 
 export const MAX_QTY = 99;
 
@@ -52,13 +52,36 @@ function readCart(): CartItem[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as CartItem[];
-    return parsed
+    const normalized = parsed
       .map((item) => {
         const product = getProduct(item.slug);
         if (!product || item.qty <= 0) return null;
-        return { ...item, slug: product.slug, name: product.name };
+        const variant = matchVariant(product, item.option);
+        if (!variant) {
+          return { ...item, slug: product.slug, name: product.name, qty: clampQty(item.qty) };
+        }
+        return {
+          ...item,
+          slug: product.slug,
+          name: product.name,
+          image: product.image,
+          option: variant.option,
+          variantLabel: product.variantLabel,
+          price: variant.price,
+          qty: clampQty(item.qty),
+        };
       })
       .filter((item): item is CartItem => Boolean(item));
+    const merged: CartItem[] = [];
+    for (const item of normalized) {
+      const existing = merged.find((line) => itemKey(line) === itemKey(item));
+      if (existing) {
+        existing.qty = clampQty(existing.qty + item.qty);
+      } else {
+        merged.push(item);
+      }
+    }
+    return merged;
   } catch {
     return empty;
   }
