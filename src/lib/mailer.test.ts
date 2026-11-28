@@ -142,6 +142,24 @@ test("merchant email subject carries the reference and the dollar total", () => 
   assert.match(email.html, /<table/i);
 });
 
+test("the merchant email can verify the payment and the customer email cannot", () => {
+  const verifyUrl =
+    "https://redlinelabs.shop/order/RL-7F3K2Q/verify?token=signed-token";
+  const merchant = buildMerchantOrderEmail({
+    ...confirmation,
+    notifyEmail: "ops@redlinelabs.shop",
+    verifyUrl,
+  });
+  const customer = buildCustomerOrderEmail(confirmation);
+
+  assert.match(merchant.text, /When the transfer arrives, verify the payment:/);
+  assert.match(merchant.text, /verify\?token=signed-token/);
+  assert.match(merchant.html, /Verify payment/);
+  assert.match(merchant.html, /verify\?token=signed-token/);
+  assert.equal(customer.text.includes("verify?token"), false);
+  assert.equal(customer.html.includes("Verify payment"), false);
+});
+
 test("merchant email omits the promo line when there is no code", () => {
   const email = buildMerchantOrderEmail({
     ...confirmation,

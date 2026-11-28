@@ -2,6 +2,7 @@ import { resolveBankTransfer, transferDescription } from "./bank-transfer.ts";
 import { CLUB_DISCOUNT_LABEL } from "./club.ts";
 import { COMPANY_EMAIL, RESEARCH_DISCLAIMER } from "./company.ts";
 import { formatShippingAddress, type ShippingAddressView } from "./order-shipping.ts";
+import { createPaymentVerifyToken } from "./payment-verify.ts";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
@@ -15,6 +16,7 @@ export type MailEnv = {
   PAYID_ADDRESS?: string;
   PAYID_ACCOUNT_NAME?: string;
   NEXT_PUBLIC_SITE_URL?: string;
+  ADMIN_API_SECRET?: string;
 };
 
 export type OrderEmailItem = {
@@ -128,9 +130,18 @@ function describeItem(item: OrderEmailItem) {
   return `${item.qty} × ${item.name} — ${each} each — ${line}`;
 }
 
+function siteBase(env: MailEnv) {
+  return (env.NEXT_PUBLIC_SITE_URL?.trim() || "https://redlinelabs.shop").replace(/\/$/, "");
+}
+
 function orderPageUrl(reference: string, env: MailEnv) {
-  const base = (env.NEXT_PUBLIC_SITE_URL?.trim() || "https://redlinelabs.shop").replace(/\/$/, "");
-  return `${base}/order/${encodeURIComponent(reference)}`;
+  return `${siteBase(env)}/order/${encodeURIComponent(reference)}`;
+}
+
+function paymentVerifyUrl(reference: string, env: MailEnv) {
+  const token = createPaymentVerifyToken(reference, env.ADMIN_API_SECRET);
+  if (!token) return "";
+  return `${siteBase(env)}/order/${encodeURIComponent(reference)}/verify?token=${encodeURIComponent(token)}`;
 }
 
 function htmlShell(heading: string, bodyHtml: string) {
@@ -331,7 +342,7 @@ export function buildCustomerOrderEmail(input: OrderConfirmationInput): Rendered
 }
 
 export function buildMerchantOrderEmail(
-  input: OrderConfirmationInput & { notifyEmail: string },
+  input: OrderConfirmationInput & { notifyEmail: string; verifyUrl?: string },
 ): RenderedEmail {
   const amount = formatAudFromCents(input.totalCents);
   const name = customerName(input);
@@ -354,6 +365,9 @@ export function buildMerchantOrderEmail(
     "",
     `Order page: ${input.orderUrl}`,
   );
+  if (input.verifyUrl) {
+    lines.push("", "When the transfer arrives, verify the payment:", input.verifyUrl);
+  }
   const text = lines.join("\n");
 
   const promoHtml = input.promoCode
@@ -372,7 +386,12 @@ export function buildMerchantOrderEmail(
     ${clubHtml}
     ${itemsTable(input.items)}
     <p style="margin:16px 0;color:#d4af37;">Total: ${escapeHtml(amount)} AUD</p>
-    <p style="margin:0;"><a href="${escapeHtml(input.orderUrl)}" style="color:#d4af37;">Open order ${escapeHtml(input.reference)}</a></p>`,
+    <p style="margin:0 0 16px;"><a href="${escapeHtml(input.orderUrl)}" style="color:#d4af37;">Open order ${escapeHtml(input.reference)}</a></p>
+    ${
+      input.verifyUrl
+        ? `<p style="margin:0;"><a href="${escapeHtml(input.verifyUrl)}" style="color:#d4af37;">Verify payment</a></p>`
+        : ""
+    }`,
   );
 
   return {
@@ -443,6 +462,7 @@ function currentMailEnv(env?: MailEnv): MailEnv {
     PAYID_ADDRESS: process.env.PAYID_ADDRESS,
     PAYID_ACCOUNT_NAME: process.env.PAYID_ACCOUNT_NAME,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    ADMIN_API_SECRET: process.env.ADMIN_API_SECRET,
   };
 }
 
@@ -550,7 +570,11 @@ export async function sendOrderCreatedEmails(
     if (notifyEmail) {
       jobs.push(
         deliver(
-          buildMerchantOrderEmail({ ...confirmation, notifyEmail }),
+          buildMerchantOrderEmail({
+            ...confirmation,
+            notifyEmail,
+            verifyUrl: paymentVerifyUrl(notice.reference, resolved),
+          }),
           notice.reference,
           resolved,
           hooks,
