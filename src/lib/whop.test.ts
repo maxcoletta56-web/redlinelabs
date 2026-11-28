@@ -37,9 +37,10 @@ test("checkout configuration prices AUD from server cents and attaches orderId",
         authorization: headers.get("Authorization"),
         apiVersion: headers.get("Api-Version-Date"),
       };
-      return new Response(JSON.stringify({ id: "ch_testsession", plan: { id: "plan_testplan" } }), {
-        status: 200,
-      });
+      return new Response(
+        JSON.stringify({ id: "ch_testsession", variant: { id: "plan_testplan" } }),
+        { status: 200 },
+      );
     },
   });
 
@@ -48,17 +49,18 @@ test("checkout configuration prices AUD from server cents and attaches orderId",
   assert.ok(captured);
   assert.equal(captured.url, "https://sandbox-api.whop.com/api/v1/checkout_configurations");
   assert.equal(captured.authorization, "Bearer apik_test");
-  assert.equal(captured.apiVersion, "2026-10-24");
+  assert.equal(captured.apiVersion, "2026-11-25");
   assert.equal(captured.body.mode, "payment");
   assert.deepEqual(captured.body.metadata, { orderId: "RL-ABC234" });
   assert.equal(captured.body.redirect_url, "https://redlinelabs.shop/checkout/return?reference=RL-ABC234");
-  const plan = captured.body.plan as Record<string, unknown>;
-  assert.equal(plan.currency, "aud");
-  assert.equal(plan.initial_price, 208.16);
-  assert.equal(plan.plan_type, "one_time");
-  assert.equal(plan.three_ds_level, "mandate_if_required");
-  assert.deepEqual(plan.metadata, { orderId: "RL-ABC234" });
-  assert.equal(plan.account_id, "biz_testco");
+  assert.equal("plan" in captured.body, false);
+  const variant = captured.body.variant as Record<string, unknown>;
+  assert.equal(variant.currency, "aud");
+  assert.equal(variant.initial_price, 208.16);
+  assert.equal(variant.billing_type, "one_time");
+  assert.equal(variant.three_ds_level, "mandate_if_required");
+  assert.deepEqual(variant.metadata, { orderId: "RL-ABC234" });
+  assert.equal(variant.account_id, "biz_testco");
   assert.equal("amount" in captured.body, false);
   assert.equal("price" in captured.body, false);
 });
