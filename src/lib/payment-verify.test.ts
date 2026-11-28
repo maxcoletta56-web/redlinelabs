@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   PAYMENT_VERIFY_TTL_MS,
   createPaymentVerifyToken,
+  paymentVerifyDecision,
   paymentVerifyView,
   readPaymentVerifyToken,
 } from "./payment-verify.ts";
@@ -35,6 +36,13 @@ test("a changed signature or a truncated token is rejected", () => {
   assert.equal(readPaymentVerifyToken(flipped, SECRET, NOW), null);
   assert.equal(readPaymentVerifyToken(token.slice(0, 8), SECRET, NOW), null);
   assert.equal(readPaymentVerifyToken("", SECRET, NOW), null);
+});
+
+test("a cancelled order is not marked paid from the email link", () => {
+  assert.equal(paymentVerifyDecision("awaiting_payment"), "mark");
+  assert.equal(paymentVerifyDecision("paid"), "paid");
+  assert.equal(paymentVerifyDecision("cancelled"), "cancelled");
+  assert.equal(paymentVerifyDecision(null), "mark");
 });
 
 test("the verify page only offers the button for an unpaid matching order", () => {

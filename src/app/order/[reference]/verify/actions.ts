@@ -7,7 +7,7 @@ import {
   findOrder,
   markOrderPaidWithPaymentEmail,
 } from "@/lib/orders";
-import { readPaymentVerifyToken } from "@/lib/payment-verify";
+import { paymentVerifyDecision, readPaymentVerifyToken } from "@/lib/payment-verify";
 
 function back(reference: string, token: string, error: string): never {
   const query = new URLSearchParams({ token, error });
@@ -24,8 +24,12 @@ export async function verifyOrderPayment(formData: FormData) {
   }
 
   const existing = await findOrder(reference).catch(() => null);
-  if (existing?.status === "paid") {
+  const decision = paymentVerifyDecision(existing?.status ?? null);
+  if (decision === "paid") {
     redirect(`/order/${reference}/verify?${new URLSearchParams({ token, paid: "1" }).toString()}`);
+  }
+  if (decision === "cancelled") {
+    back(reference, token, "cancelled");
   }
 
   let outcome: "paid" | "missing" | "cancelled" | "failed" = "missing";

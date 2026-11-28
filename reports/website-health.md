@@ -1,66 +1,76 @@
 # Redlinelabs Website Health
 
-Last Updated: 25 October 2026
+Last Updated: 28 November 2026
 
-Overall Status: Production branch `cursor/redlinelabs-shop-1c01` is at `72ef9e3` (PR #124). That commit adds a distribution login, separate from shop accounts. Applications stay pending until the distribution desk approves them. Approved accounts request box quantities under DQ references, and the box price stays blank until the desk enters it. GitHub CI run `40167397689` passed lint, typecheck, and build. GitHub recorded production deployment `7309312367` as successful. This environment cannot open TLS to `redlinelabs.shop` or `*.vercel.app`, so the live pages were not opened here. The storefront is still Redline Labs black and gold.
+Overall Status: Production branch `cursor/redlinelabs-shop-1c01` is at `a6fb561` (PR #163). The merchant copy of a bank-transfer order includes a signed link when `ADMIN_API_SECRET` is set. Opening `/order/[reference]/verify` shows the amount and a confirm button. Confirming marks the order paid and emails the customer. The customer email does not include the link, and opening the link does not mark the order paid. The link lasts 14 days. GitHub CI run `46150595346` passed lint, typecheck, and build. GitHub recorded production deployment `8130263221` as successful. This environment did not resolve `redlinelabs.shop`, so the live page was not opened here. The storefront is still Redline Labs black and gold. GHK-1200 remains the pump serum bottle from `f96bfb3`.
 
 ## Critical Issues
 
-None confirmed in this pass. PayID checkout and the order database still refuse to run when `PAYID_ADDRESS`, `PAYID_ACCOUNT_NAME`, or `DATABASE_URL` are unset. A green deploy does not prove those variables are set. Distribution sign-in also stays closed until a session secret exists: `DISTRIBUTION_SESSION_SECRET`, or `ADMIN_API_SECRET` of at least 16 characters.
+None confirmed in this pass. PayID checkout and the order database still refuse to run when `PAYID_ADDRESS`, `PAYID_ACCOUNT_NAME`, or `DATABASE_URL` are unset. A green deploy does not prove those variables are set. While `ADMIN_API_SECRET` is unset, the admin desks stay closed and the merchant email omits the verify link. Distribution sign-in stays closed until `DISTRIBUTION_SESSION_SECRET`, or `ADMIN_API_SECRET` of at least 16 characters, is set.
 
 ## High Priority Issues
 
-- On `72ef9e3` the join popup stays mounted in `Providers`. The cart drawer is `z-50` and the dialog is `z-[45]`, so Checkout can client-navigate to `/checkout` while the dialog is open. The dialog then keeps `document.body` scroll-locked. Opening depends on `shouldInviteOnPath`, which does not hide an already-open dialog. `/distribution` is not an invite route. The hide-during-render fix and the mark-paid sign-up retry are on draft PR #122 (`rlredlinelabs-website-health-a440`), which stops at `7f2cafe`. Do not merge #122 as it stands. Rebase that code onto this report when asked. Do not merge #119 over it.
-- `vercel.json` builds with `node scripts/ensure-comments-table.mjs && node scripts/ensure-orders-table.mjs && next build`. `package.json` `build` also runs `scripts/ensure-club-tables.mjs` and `scripts/ensure-distribution-tables.mjs`. Production therefore skips both schema scripts. Distribution tables are created on first use by `ensureTable` in `src/lib/distribution-db.ts`, matching `db/distribution.sql`. Club runtime creation still does not hash legacy plaintext member codes and does not drop `NOT NULL` on `member_code`. A paid $15 order can be stored while activation fails. Draft PR #115 already edits `vercel.json` and does not include the distribution script. Do not open a second `vercel.json`. Do not merge #115 unless asked. If that alignment is redone, include both omitted scripts and keep this report.
-- `reports/project-overview.md` on `72ef9e3` still described PayPal-only checkout and claimed there is no `vercel.json`. `env.example` said PayPal credentials are read only when the provider flag is `paypal`. PayPal is offered beside PayID when both secrets are set, unless the flag is `bank_transfer_only`. This branch corrects those descriptions. It does not change checkout.
+- On `a6fb561`, `verifyOrderPayment` calls `markOrderPaidWithPaymentEmail` for a cancelled order when the lookup succeeds. `MARK_ORDER_PAID` only refuses a cancelled order that redeemed club points, so a cancelled order with no redemption is written back to paid and the customer is emailed. The page hides the button. This branch refuses that write when the lookup returns `cancelled`. A lookup that fails still falls through to the existing update.
+- The join popup stays mounted in `Providers`. `shouldKeepInviteOpen` is still absent. The cart drawer is `z-50` and the dialog is `z-[45]`, so Checkout can client-navigate to `/checkout` while the dialog is open and leave `document.body` scroll-locked. `/order/[reference]/verify` is not an invite route. Do not restyle the popup from a health pass.
+- `vercel.json` builds with `node scripts/ensure-comments-table.mjs && node scripts/ensure-orders-table.mjs && next build`. `package.json` `build` also runs `scripts/ensure-club-tables.mjs` and `scripts/ensure-distribution-tables.mjs`. Production therefore skips both schema scripts. Runtime creation still covers first use. Do not open a second `vercel.json`. Do not merge draft PR #115 unless asked.
+- `/club` and `/club/specials` are indexable and missing from `sitemap.ts`. `/club/balance` is `noindex` and should stay out of the sitemap.
+- `reports/project-overview.md` and `README.md` on `a6fb561` still described PayPal as the rail beside PayID, and the README said club earning was off. PayPal stays hidden unless `NEXT_PUBLIC_PAYMENTS_PROVIDER` is `paypal` and both credentials exist. Club earning is on: 1 point per $1 from `2026-10-20T00:00:00.000Z`, and `centsPerRedeemBlock` is null. This branch corrects those descriptions. `env.example` already said PayPal stays hidden; this branch notes that `ADMIN_API_SECRET` also signs the verify link.
 
 ## Medium Priority Issues
 
-- Distribution is a new primary header link and a footer link. The header list is now Home, Shop, Club, About, FAQ, Contact, and Distribution, shown from the `lg` breakpoint with no wrap. This pass did not open a browser, so crowding at 1024px is unverified. The page is `noindex`, `robots.txt` disallows `/distribution`, and the sitemap does not list it.
-- The public distribution page renders signed out when the session secret is missing. A signed-in load that cannot read the database shows "Could not load this account" instead of a 500. Quotes are requests, not shop orders, and they are not charged at shop checkout.
-- `CLUB_PROGRAM.approved` is `true`. Earn 1 point per $1 from `2026-10-20T00:00:00.000Z`. Bronze, Silver, Gold, and Platinum start at $500, $1,000, $1,500, and $2,000. `centsPerRedeemBlock` stays `null`, so points do not reduce checkout. The price is a one-time $15 sign-up.
-- CI runs lint, typecheck, and build. It does not run `npm test`. The distribution tests landed in `src/lib/distribution*.test.ts` and `src/lib/admin-orders.test.ts`.
-- Draft health PRs #94, #99, #100, #103, #106, #109, #112, #115, #117, #119, and #122 stop at older commits. Do not merge them over this report.
-- Draft Whop checkout PRs are still open, including #125. Do not merge one onto this checkout without keeping PayID, Australian shipping, and `normalizeShipping`.
+- Two confirms that both read `awaiting_payment` before either write can each send the payment email. `MARK_ORDER_PAID` is not limited to `awaiting_payment`. The admin desk uses the same update. This branch does not change that.
+- The paid screen says the customer has been emailed. A missing `RESEND_API_KEY` or a mail failure still leaves the order paid and does not change that sentence.
+- The verify token stays in the query string for 14 days. `Referrer-Policy` is `strict-origin-when-cross-origin`. The page is `noindex`, and `robots.ts` already disallows `/order`.
+- CI runs lint, typecheck, and build. It does not run `npm test`. The new tests are `src/lib/payment-verify.test.ts` and one merchant-email case in `src/lib/mailer.test.ts`.
+- Distribution remains a header link from the `lg` breakpoint. This pass did not open a browser, so crowding at 1024px is still unverified.
+- GHK-1200's description still says topical. The photo is a 1024×1024 pump bottle. `scripts/render-product-labels.py` still paints `ghk-1200` onto the vial base. Do not re-run it over that JPEG.
+- The on-branch copy of this report still stopped at `72ef9e3`. It is replaced by this file.
 
 ## Low Priority Issues
 
+- CI for `a6fb561` warned that `src/app/global-error.tsx` uses `window.location.assign("/")`, and that `actions/checkout` and `actions/setup-node` target deprecated Node.js 20. The job still passed.
 - The spend tiers live at `/club/specials`. The path still says specials.
 - Root `index.mts` and the `ai` dependency are still outside the storefront.
-- The 25 September copy of this report described Stripe store-credit coupons. It is replaced by this file.
 
 ## Changes Made
 
-- Replaced the 25 September website health report with this record of `72ef9e3`.
-- Corrected `reports/project-overview.md` so it names PayID, PayPal beside it, the $15 club, distribution logins, `vercel.json`, and `VercelTelemetry`.
-- Corrected the PayPal comment in `env.example`, and noted that the Vercel build command skips the club and distribution schema scripts.
+- `paymentVerifyDecision` refuses a cancelled order before the email link writes. A paid order still returns to the paid screen. A missing row still attempts the update.
+- Replaced the 25 October website health report with this record of `a6fb561`.
+- Corrected `reports/project-overview.md` and `README.md` so they name PayID, the merchant verify link, PayPal only when the flag is `paypal`, and club points that do not reduce checkout.
+- Noted in `env.example` that `ADMIN_API_SECRET` signs the merchant verify link. No secret values were added.
 
 ## Tests Performed
 
-- Inspected the #124 diff, the distribution page and desk, session secret fallback, `adminDeskPath`, `robots.ts`, the header and footer links, `vercel.json`, and runtime `ensureTable` for the new tables.
-- GitHub CI for `72ef9e3` passed: https://github.com/maxcoletta56-web/redlinelabs/actions/runs/40167397689
-- `curl` to `https://redlinelabs.shop/` failed in this environment with TLS error 35 before a status code. The same failure applied to `/distribution`, `/shop`, `/checkout`, `/admin/distribution`, and `/robots.txt`.
-- `npm ci` failed with `ECONNRESET` while fetching `@neondatabase/serverless` from `registry.npmjs.org`. Lint, `tsc`, and `next build` were not repeated locally. CI already passed those for `72ef9e3`.
-- With an uncommitted local stub of `@neondatabase/serverless`, `node --experimental-strip-types --import ./scripts/register-test-hooks.mjs --test` on the distribution and admin-orders files: 27 passed, 0 failed. The stub was not committed. The full `npm test` suite was not run.
+- Read the #163 diff: `src/lib/payment-verify.ts`, the verify page and action, and the merchant-email change in `src/lib/mailer.ts`. The customer order email and the payment-received email do not receive the link. `sendOrderCreatedEmails` is called from bank-transfer checkout.
+- Confirmed the token is HMAC-SHA256 of the reference and expiry, compared with `timingSafeEqual`, and omitted when the secret or the reference is missing. Order references are `RL-` plus six characters and contain no dot, so the token splits into three parts.
+- `node --experimental-strip-types --test src/lib/payment-verify.test.ts src/lib/mailer.test.ts`: 16 passed, 0 failed, after the cancelled-order decision was added.
+- GitHub CI for `a6fb561` passed: https://github.com/maxcoletta56-web/redlinelabs/actions/runs/46150595346
+- `curl` to `https://redlinelabs.shop/` failed with "Could not resolve host" (curl exit 6). The same failure applied to `/order/RL-7F3K2Q/verify`. The verify page was not opened in a browser.
+- `curl` to `https://registry.npmjs.org/next` failed with "Could not resolve host". `node_modules` is absent, so `npm run check` was not run locally. CI already passed lint, typecheck, and build for `a6fb561`. This branch's action change is not in that run.
 
 ## Build Status
 
-GitHub CI for `72ef9e3` succeeded: https://github.com/maxcoletta56-web/redlinelabs/actions/runs/40167397689
+GitHub CI for `a6fb561` succeeded: https://github.com/maxcoletta56-web/redlinelabs/actions/runs/46150595346
 
-GitHub recorded production deployment `7309312367` for `72ef9e3` as successful. This health branch is not a production deploy. Do not promote it unless asked.
+GitHub recorded production deployment `8130263221` for `a6fb561` as successful. This health branch is not a production deploy. Do not promote it unless asked.
 
 ## Outstanding Work
 
 - Review this branch. Merge only when explicitly asked.
-- Rebase the popup close and the mark-paid sign-up retry from PR #122 onto the current production commit. Do not merge #122, #119, or #115 as they stand.
-- When asked to align `vercel.json`, include `scripts/ensure-club-tables.mjs` and `scripts/ensure-distribution-tables.mjs`, and keep this report.
+- Do not merge draft health PR #161 (`feature/website-health-ghk-pump`, stops at `f96bfb3`) or earlier health PRs (#158, #157, #153, #147, #140, #136, #135, and the older drafts) over this report.
+- Do not merge Whop checkout PRs, including #162, without keeping PayID, Australian shipping, `normalizeShipping`, and the PayPal opt-in.
+- When asked to align `vercel.json`, include `scripts/ensure-club-tables.mjs` and `scripts/ensure-distribution-tables.mjs`, and keep this report. Do not open a second copy.
+- Hide the club dialog during render with `shouldKeepInviteOpen` when asked. Do not merge an older branch that only contains that fix.
+- Add `/club` and `/club/specials` to the sitemap when asked. Leave `/club/balance` out.
+- The paid update can still send two payment emails if two confirms pass the read before either write. Leave that shared with the admin desk unless asked.
 - Confirm `PAYID_ADDRESS`, `PAYID_ACCOUNT_NAME`, `DATABASE_URL`, `ADMIN_API_SECRET`, `DISTRIBUTION_SESSION_SECRET`, `CLUB_CODE_SECRET`, PayPal, and Resend on the Vercel project by name only. Do not copy the values into the repo or this report.
-- Check the header at the `lg` breakpoint after Distribution was added.
+- Sibling reports under `reports/` were left as they stood. Do not reintroduce Stripe from an older specialist report.
 
 ## Recommendations
 
-- Keep the Redline Labs black and gold storefront. Do not restyle the club popup from a health pass.
-- Leave distribution quotes off shop checkout. The box price is entered on the desk.
+- Keep the Redline Labs black and gold storefront. Do not restyle the club popup or replace the catalogue photos from a health pass.
+- Leave PayPal hidden unless someone explicitly sets `NEXT_PUBLIC_PAYMENTS_PROVIDER=paypal`.
 - Leave `centsPerRedeemBlock` null so points stay off the checkout total.
-- Treat a green Vercel deploy as a successful build, not proof that PayID, the admin secret, or the distribution secret is set.
+- Leave distribution quotes off shop checkout.
+- Treat a green Vercel deploy as a successful build, not proof that PayID, the admin secret, or Resend is set.
 - Keep one health report on top. Older draft health PRs will overwrite this one if they merge.
