@@ -59,6 +59,19 @@ export function readPaymentVerifyToken(
   return normalized;
 }
 
+/**
+ * What the confirm action should do with the row it just read.
+ * A missing row still attempts the write. A cancelled row does not: the
+ * paid update would otherwise reopen it when no club points were redeemed.
+ */
+export function paymentVerifyDecision(
+  status: "awaiting_payment" | "paid" | "cancelled" | null,
+): "mark" | "paid" | "cancelled" {
+  if (status === "paid") return "paid";
+  if (status === "cancelled") return "cancelled";
+  return "mark";
+}
+
 export function paymentVerifyView(input: {
   tokenReference: string | null;
   pageReference: string | null;
