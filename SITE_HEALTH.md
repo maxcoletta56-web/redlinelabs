@@ -56,6 +56,7 @@ Each URL includes `lastModified`. After a slug rename the sitemap lists only the
 - PayPal card checkout: `https://www.paypal.com`, `https://www.sandbox.paypal.com`
 - AssistLoop widget: `https://assistloop.ai`
 - Vercel Analytics / Speed Insights: `https://va.vercel-scripts.com`, `https://vitals.vercel-insights.com`
+- Vercel Live: `https://vercel.live`
 - Legacy product images (until all files are local): `https://i0.wp.com`
 - `mailto:` form actions for the contact compose flow
 
